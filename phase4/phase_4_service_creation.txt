@@ -1,0 +1,167 @@
+What each service includes
+Products Service (services/products/):
+main.go - Starts service on port 8081
+models.go - Product struct
+handlers.go - GET /api/products, GET /api/products/:id
+database.go - PostgreSQL + Redis caching
+go.mod - Dependencies (PostgreSQL, Redis)
+Orders Service (services/orders/):
+main.go - Starts service on port 8082
+models.go - Order, OrderItem structs
+handlers.go - POST /api/orders, GET /api/orders/:id
+database.go - PostgreSQL operations
+queue.go - RabbitMQ integration (publishes events)
+go.mod - Dependencies (PostgreSQL, RabbitMQ)
+Users Service (services/users/):
+main.go - Starts service on port 8083
+models.go - User struct, Register/Login requests
+handlers.go - POST /api/users/register, POST /api/users/login, GET /api/users/:id
+database.go - PostgreSQL with password hashing
+auth.go - JWT token generation/validation
+go.mod - Dependencies (PostgreSQL, JWT)
+How to run
+.
+# Terminal 1: Products Servicecd phase4/services/productsgo mod downloadgo run .# Terminal 2: Orders Servicecd phase4/services/ordersgo mod downloadgo run .# Terminal 3: Users Servicecd phase4/services/usersgo mod downloadgo run .
+Features implemented
+Service separation — 3 independent services
+Database per service — each connects to PostgreSQL
+Message queue — Orders Service publishes events
+Authentication — Users Service with JWT
+Caching — Products Service uses Redis
+Health checks — each service has /health endpoint
+All source code is now in phase4/services/. Each service is self-contained and ready to run.
+
+
+
+phase4/services/
+├── products/          # Products Service
+│   ├── main.go       # Service entry point (port 8081)
+│   ├── models.go     # Product data models
+│   ├── handlers.go   # HTTP handlers
+│   ├── database.go   # Database operations + Redis
+│   └── go.mod        # Dependencies
+│
+├── orders/           # Orders Service
+│   ├── main.go       # Service entry point (port 8082)
+│   ├── models.go     # Order data models
+│   ├── handlers.go   # HTTP handlers
+│   ├── database.go   # Database operations
+│   ├── queue.go      # RabbitMQ message queue
+│   └── go.mod        # Dependencies
+│
+└── users/            # Users Service
+    ├── main.go       # Service entry point (port 8083)
+    ├── models.go     # User data models
+    ├── handlers.go   # HTTP handlers
+    ├── database.go   # Database operations
+    ├── auth.go       # JWT authentication
+    └── go.mod        # Dependencies
+
+
+    # Terminal 1: Products Service
+cd phase4/services/products
+go mod download
+go run .
+
+# Terminal 2: Orders Service
+cd phase4/services/orders
+go mod download
+go run .
+
+# Terminal 3: Users Service
+cd phase4/services/users
+go mod download
+go run .
+
+Creating the Phase 4 microservices source code. The documentation exists, but the service code is missing. Adding it:
+
+
+[20 tools called]
+
+
+Created the Phase 4 microservices source code. Here's what's included:
+
+## Phase 4 source code created
+
+### Directory structure
+
+```
+phase4/services/
+├── products/          # Products Service
+│   ├── main.go       # Service entry point (port 8081)
+│   ├── models.go     # Product data models
+│   ├── handlers.go   # HTTP handlers
+│   ├── database.go   # Database operations + Redis
+│   └── go.mod        # Dependencies
+│
+├── orders/           # Orders Service
+│   ├── main.go       # Service entry point (port 8082)
+│   ├── models.go     # Order data models
+│   ├── handlers.go   # HTTP handlers
+│   ├── database.go   # Database operations
+│   ├── queue.go      # RabbitMQ message queue
+│   └── go.mod        # Dependencies
+│
+└── users/            # Users Service
+    ├── main.go       # Service entry point (port 8083)
+    ├── models.go     # User data models
+    ├── handlers.go   # HTTP handlers
+    ├── database.go   # Database operations
+    ├── auth.go       # JWT authentication
+    └── go.mod        # Dependencies
+```
+
+### What each service includes
+
+**Products Service (`services/products/`):**
+- `main.go` - Starts service on port 8081
+- `models.go` - Product struct
+- `handlers.go` - GET /api/products, GET /api/products/:id
+- `database.go` - PostgreSQL + Redis caching
+- `go.mod` - Dependencies (PostgreSQL, Redis)
+
+**Orders Service (`services/orders/`):**
+- `main.go` - Starts service on port 8082
+- `models.go` - Order, OrderItem structs
+- `handlers.go` - POST /api/orders, GET /api/orders/:id
+- `database.go` - PostgreSQL operations
+- `queue.go` - RabbitMQ integration (publishes events)
+- `go.mod` - Dependencies (PostgreSQL, RabbitMQ)
+
+**Users Service (`services/users/`):**
+- `main.go` - Starts service on port 8083
+- `models.go` - User struct, Register/Login requests
+- `handlers.go` - POST /api/users/register, POST /api/users/login, GET /api/users/:id
+- `database.go` - PostgreSQL with password hashing
+- `auth.go` - JWT token generation/validation
+- `go.mod` - Dependencies (PostgreSQL, JWT)
+
+### How to run
+
+```bash
+# Terminal 1: Products Service
+cd phase4/services/products
+go mod download
+go run .
+
+# Terminal 2: Orders Service
+cd phase4/services/orders
+go mod download
+go run .
+
+# Terminal 3: Users Service
+cd phase4/services/users
+go mod download
+go run .
+```
+
+### Features implemented
+
+- Service separation — 3 independent services
+- Database per service — each connects to PostgreSQL
+- Message queue — Orders Service publishes events
+- Authentication — Users Service with JWT
+- Caching — Products Service uses Redis
+- Health checks — each service has /health endpoint
+
+All source code is now in `phase4/services/`. Each service is self-contained and ready to run.

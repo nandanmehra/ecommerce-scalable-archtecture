@@ -1,0 +1,87 @@
+package main
+
+import (
+	"fmt"
+	"log"
+	"net/http"
+)
+
+func main() {
+	// Load configuration from environment variables
+	config := LoadConfig()
+	fmt.Printf("📋 Configuration: %s\n", config.String())
+
+	// Initialize Redis cache
+	var cache *Cache
+	var err error
+	if config.RedisEnabled {
+		fmt.Println("🔴 Initializing Redis cache...")
+		cache, err = NewCache(config.RedisURL, true)
+		if err != nil {
+			log.Printf("⚠️  Warning: Failed to initialize Redis cache: %v", err)
+			log.Println("   Continuing without cache...")
+			cache, _ = NewCache("", false)
+		} else {
+			defer cache.Close()
+			fmt.Println("✅ Redis cache connected")
+		}
+	} else {
+		fmt.Println("ℹ️  Redis cache disabled")
+		cache, _ = NewCache("", false)
+	}
+
+	// Initialize database
+	fmt.Printf("💾 Initializing database (%s)...\n", config.DatabaseType)
+	db, err := InitDB(config, cache)
+	if err != nil {
+		log.Fatal("❌ Failed to initialize database:", err)
+	}
+	defer db.DB.Close()
+	fmt.Println("✅ Database connected")
+
+	// Seed products if database is empty
+	fmt.Println("🌱 Seeding products...")
+	if err := db.SeedProducts(); err != nil {
+		log.Printf("⚠️  Warning: Failed to seed products: %v", err)
+	}
+
+	// Create API handler
+	apiHandler := &APIHandler{DB: db}
+
+	// Setup routes
+	mux := http.NewServeMux()
+
+	// API routes
+	mux.HandleFunc("/api/products", apiHandler.GetProductsHandler)
+	mux.HandleFunc("/api/product", apiHandler.GetProductHandler)
+	mux.HandleFunc("/api/orders", apiHandler.CreateOrderHandler)
+	mux.HandleFunc("/api/orders/user", apiHandler.GetOrdersHandler)
+
+	// Static files
+	mux.HandleFunc("/", serveIndex)
+	mux.HandleFunc("/cart", serveCart)
+	mux.HandleFunc("/checkout", serveCheckout)
+	mux.HandleFunc("/orders", serveOrders)
+	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+
+	fmt.Println()
+	fmt.Printf("🚀 Phase 2 E-commerce server starting on port %s\n", config.Port)
+	fmt.Printf("📦 Visit http://localhost:%s to see the store\n", config.Port)
+	fmt.Printf("💾 Database: %s\n", config.DatabaseType)
+	if config.RedisEnabled {
+		fmt.Printf("🔴 Cache: Redis enabled\n")
+	} else {
+		fmt.Printf("ℹ️  Cache: Disabled\n")
+	}
+	fmt.Println()
+	fmt.Printf("🔧 API endpoints:\n")
+	fmt.Printf("   GET  /api/products - List all products\n")
+	fmt.Printf("   GET  /api/product?id=X - Get product by ID\n")
+	fmt.Printf("   POST /api/orders - Create order\n")
+	fmt.Printf("   GET  /api/orders/user?user_id=X - Get user orders\n")
+	fmt.Println()
+
+	if err := http.ListenAndServe(":"+config.Port, mux); err != nil {
+		log.Fatal("Server failed:", err)
+	}
+}
